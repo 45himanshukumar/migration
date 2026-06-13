@@ -1,0 +1,90 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: migration-poc
+
+  # ── Spring Security OAuth2 client (Microsoft + Google) ──────
+  security:
+    oauth2:
+      client:
+        registration:
+          microsoft:
+            client-id: ${MICROSOFT_CLIENT_ID}
+            client-secret: ${MICROSOFT_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/microsoft"
+            scope:
+              - openid
+              - profile
+              - email
+              - Files.ReadWrite.All
+              - Mail.Read
+              - Mail.ReadWrite
+              - offline_access
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            scope:
+              - openid
+              - profile
+              - email
+              - https://www.googleapis.com/auth/gmail.modify
+              - https://www.googleapis.com/auth/gmail.labels
+        provider:
+          microsoft:
+            authorization-uri: https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/oauth2/v2.0/authorize
+            token-uri: https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/oauth2/v2.0/token
+            user-info-uri: https://graph.microsoft.com/oidc/userinfo
+            user-name-attribute: sub
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+# ── AWS Configuration ────────────────────────────────────────
+aws:
+  access-key: ${AWS_ACCESS_KEY_ID}
+  secret-key: ${AWS_SECRET_ACCESS_KEY}
+  region: ${AWS_REGION:ap-south-1}
+
+# ── Microsoft Graph SDK (Client Credentials for server calls) ─
+microsoft:
+  client-id: ${MICROSOFT_CLIENT_ID}
+  client-secret: ${MICROSOFT_CLIENT_SECRET}
+  tenant-id: ${MICROSOFT_TENANT_ID}
+  graph-base-url: https://graph.microsoft.com/v1.0
+
+# ── Google Gmail API ─────────────────────────────────────────
+google:
+  credentials-file: src/main/resources/credentials.json
+  tokens-directory: tokens
+  application-name: MigrationPOC
+
+# ── Swagger / OpenAPI ────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# ── Logging ──────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.company.migration: DEBUG
+    software.amazon.awssdk: WARN
+    com.microsoft.graph: WARN
+    com.google.api: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/migration-poc.log
